@@ -1,0 +1,21 @@
+{
+  "name": "Address ownership proof",
+  "description": "Signs a token (session token, nonce or server challenge) together with the wallet address, so a server can recover the signer and check that it controls the address. Replace the domain name with the verifier's.",
+  "signerField": "address",
+  "typedData": {
+    "types": {
+      "Auth": [
+        { "name": "token", "type": "string" },
+        { "name": "address", "type": "address" }
+      ]
+    },
+    "primaryType": "Auth",
+    "domain": {
+      "name": "ExampleApp",
+      "version": "1",
+      "chainId": 1,
+      "verifyingContract": "0x0000000000000000000000000000000000000000"
+    },
+    "message": { "token": "", "address": "{{account}}" }
+  }
+}

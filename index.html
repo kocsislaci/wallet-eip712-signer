@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EIP-712 typed data signer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; margin-top: 28px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  label { display: block; margin-top: 10px; font-weight: 600; }
+  input, select, textarea { width: 100%; box-sizing: border-box; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 6px; margin-top: 4px; }
+  textarea { min-height: 90px; }
+  button { font: 14px system-ui, sans-serif; padding: 6px 12px; margin: 8px 8px 0 0; cursor: pointer; }
+  pre { background: #f5f5f5; padding: 10px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .muted { color: #666; font-weight: normal; }
+  .ok { color: #137333; }
+  .warn { color: #b45309; }
+  .err { color: #b00020; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>EIP-712 typed data signer</h1>
+<p class="muted">
+  Builds EIP-712 typed data from a template or by hand and signs it with a browser wallet
+  (<code>eth_signTypedData_v4</code>).
+</p>
+
+<h2>1. Wallet</h2>
+<label>Wallet <span class="muted">(injected wallets announced via EIP-6963)</span></label>
+<select id="walletSelect"></select>
+<button id="connect">Connect</button>
+<div id="wallet" class="muted">Not connected.</div>
+
+<h2>2. Template</h2>
+<select id="template"></select>
+<div id="templateDescription" class="muted"></div>
+
+<h2>3. Domain</h2>
+<p class="muted">Empty fields are left out of the domain and of <code>EIP712Domain</code>.</p>
+<div class="row">
+  <div>
+    <label>name</label>
+    <input id="domainName">
+  </div>
+  <div>
+    <label>version</label>
+    <input id="domainVersion">
+  </div>
+</div>
+<div class="row">
+  <div>
+    <label>chainId</label>
+    <select id="chain"></select>
+    <input id="chainCustom" class="hidden" placeholder="chainId as a decimal number">
+  </div>
+  <div>
+    <label>verifyingContract</label>
+    <input id="domainContract" placeholder="0x...">
+  </div>
+</div>
+<label>salt <span class="muted">bytes32</span></label>
+<input id="domainSalt" placeholder="0x...">
+
+<h2>4. Message</h2>
+<label>Types <span class="muted">(struct definitions; <code>EIP712Domain</code> is derived from the domain)</span></label>
+<textarea id="types" style="min-height:140px"></textarea>
+<div id="typesStatus" class="muted"></div>
+<label>primaryType</label>
+<select id="primaryType"></select>
+<p class="muted">
+  Values may use placeholders: <code>{{account}}</code> (connected address), <code>{{chainId}}</code>
+  (domain chainId, else the wallet's chain). Struct and array fields take JSON.
+</p>
+<div id="fields"></div>
+<button id="build">Build typed data</button>
+
+<label>Typed data <span class="muted">(eth_signTypedData_v4 payload — this is what gets signed; a complete one can be pasted here instead of using the form)</span></label>
+<textarea id="typed" style="min-height:260px" placeholder='{"types":{...},"primaryType":"...","domain":{...},"message":{...}}'></textarea>
+<div id="typedStatus" class="muted"></div>
+
+<h2>5. Sign</h2>
+<button id="switch" class="hidden">Switch the wallet to the typed data's chain</button>
+<button id="sign">Sign</button>
+<div id="signStatus" class="muted"></div>
+
+<h2>6. Result</h2>
+<label>Signature</label>
+<pre id="signature">—</pre>
+<button data-copy="signature">Copy signature</button>
+
+<label>r / s / v</label>
+<pre id="rsv">—</pre>
+
+<label>Message <span class="muted">(the signed message object)</span></label>
+<pre id="message">—</pre>
+<button data-copy="message">Copy message JSON</button>
+
+<div id="outputBlock" class="hidden">
+  <label id="outputLabel">Template output</label>
+  <pre id="output">—</pre>
+  <button data-copy="output">Copy output</button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
